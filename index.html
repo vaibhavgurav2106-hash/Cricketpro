@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071426"><title>CRICKETPRO</title>
+<style>
+:root{--bg:#071426;--panel:#10243d;--panel2:#173452;--gold:#ffc928;--muted:#a9b8c9;--green:#22b573}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{position:sticky;top:0;background:#071426ee;backdrop-filter:blur(12px);padding:14px 17px;border-bottom:1px solid #203750;z-index:2;display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:900;letter-spacing:1.4px;font-size:20px}.brand b{color:var(--gold)}.tag{color:var(--muted);font-size:11px}
+main{max-width:760px;margin:auto;padding:16px 14px 90px}.hero{background:linear-gradient(135deg,#1c4168,#10243d);border:1px solid #36516e;border-radius:20px;padding:20px;margin-bottom:16px}
+h1{font-size:27px;margin:0 0 6px}.gold{color:var(--gold)}p{color:var(--muted);line-height:1.5}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.card{background:var(--panel);border:1px solid #203b58;border-radius:16px;padding:15px;margin:10px 0}
+.card strong{display:block;font-size:16px}.card small{color:var(--muted)}
+button, input,select{font:inherit}button{border:0;border-radius:12px;padding:12px 14px;background:var(--gold);color:#101b2b;font-weight:800;cursor:pointer}
+button.secondary{background:var(--panel2);color:white;border:1px solid #35516d}button.danger{background:#a9323d;color:#fff}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1;min-width:90px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0b1c30;border-top:1px solid #29415c;display:flex;justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom));z-index:3}
+nav button{background:transparent;color:var(--muted);padding:8px 6px;font-size:12px;min-width:0}nav button.active{color:var(--gold)}
+input,select{width:100%;padding:12px;border-radius:10px;background:#091a2c;color:white;border:1px solid #38516b;margin:6px 0 12px}
+label{font-size:13px;color:var(--muted)}.score{font-size:48px;font-weight:900;margin:4px 0}.pill{display:inline-block;background:#07142688;padding:6px 10px;border-radius:20px;margin:5px 5px 0 0;color:#d7e1ec;font-size:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.runbtn{font-size:22px;min-height:58px}.hidden{display:none}.listitem{padding:11px 0;border-bottom:1px solid #263e57;color:#e5edf5}
+footer{text-align:center;color:#72869c;font-size:11px;margin-top:22px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style></head>
+<body>
+<header><div><div class="brand">🏏 CRICKET<b>PRO</b></div><div class="tag">PLAY • SCORE • CELEBRATE</div></div><span class="pill">FREE</span></header>
+<main>
+<section id="home">
+ <div class="hero"><h1>Your game.<br><span class="gold">Your scoreboard.</span></h1><p>One place for tennis-ball and leather-ball cricket matches, teams and tournaments.</p><button onclick="show('scoring')">＋ Start scoring</button></div>
+ <div class="grid">
+  <div class="card"><strong>🏏 Live Scoring</strong><small>Ball-by-ball scorecard</small></div>
+  <div class="card"><strong>👥 Teams</strong><small>Create and manage squads</small></div>
+  <div class="card"><strong>🏆 Tournaments</strong><small>Fixtures and standings</small></div>
+  <div class="card"><strong>📊 Statistics</strong><small>Runs, wickets and results</small></div>
+ </div>
+ <div class="card"><div class="row"><strong>Quick start</strong><span class="pill">Tennis + Leather</span></div><p>Create a match and record every delivery. This starter stores demo data in this browser only.</p><button class="secondary" onclick="show('teams')">Create a team</button></div>
+</section>
+<section id="scoring" class="hidden">
+ <div class="row"><h2>Live Scoring</h2><select id="balltype" style="width:auto" onchange="save()"><option>Tennis Ball</option><option>Leather Ball</option></select></div>
+ <div class="card">
+  <label>Batting team</label><input id="teamname" value="TEAM A" onchange="save()">
+  <div class="score"><span id="runs">0</span>/<span id="wkts">0</span></div>
+  <div>Overs <b id="overs">0.0</b> <span class="pill">Run rate <b id="rr">0.00</b></span></div>
+  <div><span class="pill" id="extras">0 extras</span><span class="pill" id="balllabel">Tennis Ball</span></div>
+ </div>
+ <div class="card"><b>ADD RUNS</b><div class="grid" id="runbuttons"></div>
+ <div class="actions"><button class="secondary" onclick="extra('Wide')">Wide +1</button><button class="secondary" onclick="extra('No-ball')">No-ball +1</button><button class="danger" onclick="wicket()">Wicket</button></div>
+ <div class="actions"><button class="secondary" onclick="undo()">Undo</button><button class="secondary" onclick="resetScore()">Reset innings</button></div></div>
+ <div class="card"><b>Ball-by-ball commentary</b><div id="commentary"><p>No deliveries recorded yet.</p></div></div>
+</section>
+<section id="teams" class="hidden">
+ <h2>Team Management</h2><div class="card"><label>Team name</label><input id="newteam" placeholder="e.g. Pimpode Warriors"><label>Captain</label><input id="captain" placeholder="Captain name"><button onclick="addTeam()">Save team</button></div>
+ <div class="card"><b>Your teams</b><div id="teamlist"><p>No teams added yet.</p></div></div>
+</section>
+<section id="tournaments" class="hidden">
+ <h2>Tournaments</h2><div class="card"><label>Tournament name</label><input id="tourname" placeholder="e.g. Village Premier League"><label>Ball type</label><select id="tourball"><option>Tennis Ball</option><option>Leather Ball</option></select><button onclick="addTournament()">Create tournament</button></div><div class="card"><b>Your tournaments</b><div id="tourlist"><p>No tournaments added yet.</p></div></div>
+</section>
+<section id="profile" class="hidden">
+ <h2>CRICKETPRO</h2><div class="card"><b>Free for everyone</b><p>CRICKETPRO is planned as a free platform for players, teams and organizers.</p><p>Current version: browser-based starter prototype. Data is stored on this device/browser and is not shared online.</p></div>
+ <div class="card"><b>Coming next</b><div class="listitem">Player profiles and batting/bowling statistics</div><div class="listitem">Match setup, toss and playing XI</div><div class="listitem">Complete cricket extras and dismissal rules</div><div class="listitem">Online accounts, cloud sync and public live score links</div><div class="listitem">Website and administrator dashboard</div></div>
+</section>
+<footer>CRICKETPRO • Independent cricket platform prototype</footer>
+</main>
+<nav>
+<button class="active" data-page="home" onclick="show('home')">⌂<br>Home</button>
+<button data-page="scoring" onclick="show('scoring')">🏏<br>Scoring</button>
+<button data-page="teams" onclick="show('teams')">👥<br>Teams</button>
+<button data-page="tournaments" onclick="show('tournaments')">🏆<br>Tournaments</button>
+<button data-page="profile" onclick="show('profile')">☰<br>More</button>
+</nav>
+<script>
+let state={runs:0,wkts:0,legal:0,extras:0,events:[],history:[]},teams=[],tours=[];
+const $=id=>document.getElementById(id);
+function show(page){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(page).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));}
+function snapshot(){state.history.push(JSON.stringify({...state,history:[]}));if(state.history.length>30)state.history.shift();}
+function render(){ $('runs').textContent=state.runs;$('wkts').textContent=state.wkts;$('overs').textContent=Math.floor(state.legal/6)+'.'+state.legal%6;$('rr').textContent=state.legal?(state.runs/(state.legal/6)).toFixed(2):'0.00';$('extras').textContent=state.extras+' extras';$('balllabel').textContent=$('balltype').value;
+$('commentary').innerHTML=state.events.length?state.events.slice().reverse().map(e=>'<div class="listitem">'+e+'</div>').join(''):'<p>No deliveries recorded yet.</p>'; }
+function record(text,legal=true,runs=0,extraRuns=0,wicketFlag=false){snapshot();state.runs+=runs;state.extras+=extraRuns;if(legal)state.legal++;if(wicketFlag)state.wkts++;state.events.push((Math.floor(state.legal/6)+'.'+state.legal%6)+' • '+text);render();}
+function addRun(n){record(n+' run'+(n===1?'':'s'),true,n,0,false)}
+function extra(t){record(t+' (+1)',false,1,1,false)}
+function wicket(){if(state.wkts<10)record('WICKET',true,0,0,true)}
+function undo(){if(!state.history.length)return;let prev=JSON.parse(state.history.pop());state={...prev,history:state.history};render()}
+function resetScore(){if(!confirm('Reset this innings score?'))return;state={runs:0,wkts:0,legal:0,extras:0,events:[],history:[]};render()}
+function save(){$('balllabel').textContent=$('balltype').value}
+function addTeam(){let n=$('newteam').value.trim(),c=$('captain').value.trim();if(!n)return alert('Enter a team name');teams.push({n,c});$('teamlist').innerHTML=teams.map(t=>'<div class="listitem"><b>'+escapeHtml(t.n)+'</b><br><small>Captain: '+escapeHtml(t.c||'Not set')+'</small></div>').join('');$('newteam').value='';$('captain').value=''}
+function addTournament(){let n=$('tourname').value.trim();if(!n)return alert('Enter a tournament name');tours.push({n,b:$('tourball').value});$('tourlist').innerHTML=tours.map(t=>'<div class="listitem"><b>'+escapeHtml(t.n)+'</b><br><small>'+t.b+'</small></div>').join('');$('tourname').value=''}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+[0,1,2,3,4,6].forEach(n=>{let b=document.createElement('button');b.className='runbtn '+((n===4||n===6)?'':'secondary');b.textContent=n;b.onclick=()=>addRun(n);$('runbuttons').appendChild(b)});render();
+</script></body></html>
